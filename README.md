@@ -1,10 +1,137 @@
 # #musicscience Bluesky feed
 
-Source for the [#musicscience](https://bsky.app/profile/did:plc:em3ihtqv63pcsgyvtz6x3oa4/feed/musicscience) custom feed on Bluesky. It reads new posts from [Jetstream](https://github.com/bluesky-social/jetstream), keeps the ones that match music-science terms, serves them as a feed, and archives them in SQLite for research.
+[**#musicscience**](https://bsky.app/profile/did:plc:em3ihtqv63pcsgyvtz6x3oa4/feed/musicscience) is a custom Bluesky feed for music cognition, music psychology, and the science of music. It collects posts that mention the community's hashtags and conferences into one place. Pin it in the Bluesky app to follow along.
+
+Run by [@davidjohnbaker.bsky.social](https://bsky.app/profile/davidjohnbaker.bsky.social).
+
+- [What gets a post into the feed](#what-gets-a-post-into-the-feed)
+- [What is saved](#what-is-saved)
+- [Moderation and excluded accounts](#moderation-and-excluded-accounts)
+- [Add your conference or hashtag](#add-your-conference-or-hashtag)
+- [Maintainer notes](#maintainer-notes)
+
+---
+
+## What gets a post into the feed
+
+A post appears in the feed if its **text** contains any of the terms below.
+
+| Kind | Terms |
+|---|---|
+| Community tags | `musicscience`, `music and science`, `musicpsych` (also covers `#MusicPsychology`), `musiccognition`, `musicperception`, `musicneuroscience` |
+| ICMPC & ESCOM | `icmpc` (every ICMPC, e.g. `#ICMPC2027`, `ICMPC19`), `escom2027`, `escom13`, plus past `escom12` |
+| SMPC | `smpc2026`, `smpc26`, `smpc2027`, `smpc27`, plus past `smpc2024`, `smpc24` |
+| Other meetings | `sysmus` (SysMus student conference), `neuromusic` (Neurosciences and Music) |
+| Emoji pairs | 🎧 or 🎵 followed by a space and one of 🧪 🔬 🧬 ⚕️ 🥼 📏 ⚙️ 🧠, plus 🎻 🧠 |
+
+Coming up: the joint **ICMPC–ESCOM 2027** conference, Helsinki and online, 16–20 August 2027. Use `#ICMPC2027` or `#ESCOM2027`.
+
+How matching works:
+
+- **Case doesn't matter.** `#ICMPC2023`, `#icmpc2023`, and `ICMPC 2023` all match.
+- **A term can appear inside a longer word.** For example, `icmpc` matches `#ICMPC2025` and `ICMPC17`, and `smpc24` matches `#SMPC24`. You don't need the `#`.
+- **Emoji pairs need a single space between them**, e.g. `🎵 🧠`.
+- **Only the post's text is checked.** Image alt text, link previews, and quoted posts are not searched. Reposts don't count; replies and quote posts do if their own text matches.
+- **Coverage starts when the feed's server is running.** The feed can't pick up posts made while it was offline.
+
+The authoritative list is `MATCH_TERMS` in [`src/filter.ts`](src/filter.ts).
+
+## What is saved
+
+Besides showing posts in the feed, the server keeps an archive of **matched posts only**, for research on how the music-science community uses Bluesky. It does not store anything about the rest of Bluesky.
+
+For each matched post it stores:
+
+| Saved | Details |
+|---|---|
+| Post identifiers | The post's `at://` URI and content hash (CID), plus the URIs of the post it replies to and of the thread's root post |
+| Author | The author's DID (a permanent account ID like `did:plc:…`). Handles and display names are not stored. |
+| Content | The post text, its language tags, when it was written, and the full post record as Bluesky publishes it (including links, mentions, and references to attached images) |
+| Feed metadata | When the feed saw the post, and which term matched |
+
+**Not saved:** images or video files, likes, reposts, follower lists, profiles, or any post that didn't match a term.
+
+**Deletions are respected.** If you delete a post on Bluesky, it's removed from the feed *and* from the archive.
+
+**Research use.** Any analysis published from the archive will report aggregate patterns (e.g. term usage over time) rather than republish individual posts. Everything stored is already public on Bluesky.
+
+**Opting out.** You can ask to have your posts excluded at any time; see [Moderation and excluded accounts](#moderation-and-excluded-accounts).
+
+## Moderation and excluded accounts
+
+The feed is curated by its maintainer. The maintainer may exclude any account from the feed and archive at their discretion, for example for:
+
+- spam, advertising, or automated posting that uses the feed's tags
+- off-topic or abusive posts
+- a request from the account owner (opt-out)
+
+An excluded account's posts stop appearing in the feed. Posts already stored are removed from the archive.
+
+**Opting out of the feed.** Message [@davidjohnbaker.bsky.social](https://bsky.app/profile/davidjohnbaker.bsky.social) or [open an issue](https://github.com/davidjohnbaker1/bsky-ms/issues/new). Opt-out requests are always granted, and they are listed below without your handle.
+
+**Appealing an exclusion.** If you think your account was excluded by mistake, message the maintainer or open an issue. Exclusions can be reversed.
+
+### Currently excluded accounts
+
+| Account | Reason | Since |
+|---|---|---|
+| _None_ | | |
+
+This table mirrors `BANNED_USERS` in [`src/filter.ts`](src/filter.ts), which is what the server actually enforces.
+
+## Add your conference or hashtag
+
+Organising a conference, or using a tag that belongs in this feed? Suggestions are welcome. There are two ways:
+
+### Option 1: Open an issue (no coding)
+
+[Open an issue](https://github.com/davidjohnbaker1/bsky-ms/issues/new) with:
+
+- the conference or community name and a link
+- the tag(s) people will use (e.g. `#SMPC2028`)
+- dates, if it's an event
+
+### Option 2: Open a pull request
+
+You can do this entirely in the browser.
+
+1. Open [`src/filter.ts` in GitHub's editor](https://github.com/davidjohnbaker1/bsky-ms/edit/main/src/filter.ts). GitHub will offer to fork the repository for you; accept.
+2. Add your term to `MATCH_TERMS`, under the `// Conferences` comment. Write it **in lowercase**, as one entry per term:
+   ```ts
+     // Conferences
+     'icmpc',
+     ...
+     'smpc2028', // SMPC 2028, City, https://...
+   ```
+3. Commit to a new branch and click **Create pull request**. In the description, say what the conference is and link to it.
+
+Automated checks run on every pull request. If you'd like to add a test as well, add a line to the first block of [`test/filter.test.ts`](test/filter.test.ts):
+
+```ts
+expect(matchPost('See you at #SMPC2028!', 'did:x')).toBe('smpc2028')
+```
+
+### Choosing a good term
+
+- **Be specific.** Because terms also match inside longer words, short or common terms produce false matches. Real examples that were rejected for this feed:
+  - `smpc` alone matches pharmacology posts about drug "SmPCs".
+  - `escom` alone matches posts about a Mexican engineering school.
+  - `rppw` turns up inside YouTube links.
+  - `sempre` is Portuguese and Italian for "always".
+
+  Conference acronyms with a year (`smpc2026`) or distinctive acronyms (`icmpc`) work well.
+- **You don't need separate `#` versions or case variants.** `smpc2028` already covers `#SMPC2028`.
+- **Long-term vs. one-off.** If a conference uses the same acronym every year and it's distinctive, the bare acronym (like `icmpc`) covers future years automatically.
+
+Once a change is merged and deployed, the feed picks up matching posts from that point on.
+
+---
+
+## Maintainer notes
 
 Forked in 2024 from [bluesky-social/feed-generator](https://github.com/bluesky-social/feed-generator).
 
-## How it works
+### How it works
 
 ```mermaid
 flowchart LR
@@ -14,9 +141,11 @@ flowchart LR
   ALG --> DB
 ```
 
+The server reads every new public post from [Jetstream](https://github.com/bluesky-social/jetstream), keeps the matches in SQLite, and answers Bluesky's `getFeedSkeleton` requests with the newest matches first.
+
 | File | Purpose |
 |---|---|
-| `src/filter.ts` | **Terms that put a post in the feed.** Edit this file to change the feed. |
+| `src/filter.ts` | **Terms that put a post in the feed**, plus always-include and excluded accounts |
 | `src/subscription.ts` | Turns Jetstream events into archive rows; applies author deletions |
 | `src/util/jetstream.ts` | WebSocket client with resume cursor and reconnect |
 | `src/algos/musicscience.ts` | Serves the feed (newest first, cursor pagination) |
@@ -25,7 +154,7 @@ flowchart LR
 | `scripts/backup.sh` | Consistent SQLite backup with rotation |
 | `docs/deploy.md` | Server setup and operations (Docker Compose + Caddy) |
 
-## Local development
+### Local development
 
 Requires Node 24 (`nvm use` reads `.nvmrc`).
 
@@ -43,18 +172,38 @@ Watch for `Found post by …` lines, then try:
 curl "http://localhost:3000/xrpc/app.bsky.feed.getFeedSkeleton?feed=at://did:plc:em3ihtqv63pcsgyvtz6x3oa4/app.bsky.feed.generator/musicscience&limit=10"
 ```
 
-## Changing the feed's terms
+### Merging a term change
 
-1. Edit `MATCH_TERMS` (or `MATCH_PATTERNS`, `MATCH_USERS`, `BANNED_USERS`) in `src/filter.ts`. Matching is case-insensitive substring matching, so `icmpc` also matches `#ICMPC2023`.
-2. `npm test`
-3. Commit, push, and redeploy (`docs/deploy.md`).
+1. Review the term for false-positive risk (see [Choosing a good term](#choosing-a-good-term)).
+2. Check that CI is green, then merge.
+3. Deploy on the server: `cd /opt/bsky-ms && git pull && docker compose up -d --build` (see [`docs/deploy.md`](docs/deploy.md)).
 
-## Secrets
+### Excluding an account
+
+1. Find the account's DID: open their profile and run `curl "https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle=HANDLE"`.
+2. Add it to `BANNED_USERS` in `src/filter.ts` with a short comment:
+   ```ts
+   export const BANNED_USERS: string[] = [
+     'did:plc:xxxx', // spam, 2026-11-27
+   ]
+   ```
+3. Add a row to [Currently excluded accounts](#currently-excluded-accounts). For spam or abuse, show the handle. For opt-outs, write "Opt-out request" and leave out the handle.
+4. Commit, push, and deploy (`git pull && docker compose up -d --build`).
+5. Remove the account's existing posts from the archive on the server. Take a backup first:
+   ```bash
+   cd /opt/bsky-ms
+   scripts/backup.sh
+   sqlite3 data/db.sqlite "delete from post where author = 'did:plc:xxxx';"
+   ```
+
+To reverse an exclusion, remove the DID from `BANNED_USERS` and the row from the table, then deploy. Posts made during the exclusion can be recovered with `docker compose exec feedgen node dist/backfill.js --days N`.
+
+### Secrets
 
 Credentials live only in `.env`, which is git-ignored. `BSKY_APP_PASSWORD` is needed only for `npm run publishFeed`, and it must be a Bluesky **App Password**. Leave it empty on the server. `scripts/check-secrets.sh` (also run in CI) fails if anything shaped like an app password is committed.
 
-## Archive schema (`post` table)
+### Archive schema (`post` table)
 
 `uri` (PK), `cid`, `replyParent`, `replyRoot`, `indexedAt`, `author` (DID), `text`, `createdAt`, `langs` (JSON), `record` (full post JSON), `matchedTerm`.
 
-When an author deletes a post, the row is removed from the archive too. If you publish research from this data, report aggregates and follow Bluesky's developer guidelines.
+Rows indexed before migration `002` have `NULL` in the archive columns.

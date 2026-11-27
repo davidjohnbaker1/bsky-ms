@@ -9,6 +9,22 @@ describe('matchPost', () => {
     expect(matchPost('#MusicScience', 'did:x')).toBe('#musicscience')
   })
 
+  it('matches community tags and current conferences', () => {
+    expect(matchPost('New paper! #MusicPsychology', 'did:x')).toBe('musicpsych')
+    expect(matchPost('#MusicCognition', 'did:x')).toBe('musiccognition')
+    expect(matchPost('#MusicPerception', 'did:x')).toBe('musicperception')
+    expect(matchPost('Slides from #SMPC2026', 'did:x')).toBe('smpc2026')
+    expect(matchPost('Abstracts due for #ICMPC2027 / #ESCOM2027', 'did:x')).toBe('escom2027')
+    expect(matchPost('Join the #SysMus committee', 'did:x')).toBe('sysmus')
+    expect(matchPost('Next NEUROMUSIC is in Japan', 'did:x')).toBe('neuromusic')
+  })
+
+  it('avoids known false positives from bare acronyms', () => {
+    expect(matchPost('The Spanish diazepam SmPC adds a warning', 'did:x')).toBeNull()
+    expect(matchPost('Sempre meu bem', 'did:x')).toBeNull()
+    expect(matchPost('youtube.com/watch?v=rPpw', 'did:x')).toBeNull()
+  })
+
   it('matches emoji crossings at the end of a post', () => {
     expect(matchPost('new paper 🎵 🧠', 'did:x')).toBe('🎵 🧠')
     expect(matchPost('🎧 🔬', 'did:x')).toBe('🎧 🔬')

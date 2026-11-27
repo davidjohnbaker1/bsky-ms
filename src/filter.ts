@@ -2,18 +2,31 @@
 // case-insensitive substring match, so 'icmpc' also catches 'icmpc2023' etc.
 // Edit this list to change what the feed picks up.
 export const MATCH_TERMS: string[] = [
-  // Tags
+  // Community tags. 'musicpsych' also covers '#musicpsychology'.
   '#musicscience',
   'musicscience',
   'music and science',
-  // Conferences
-  'icmpc',
+  'musicpsych',
+  'musiccognition',
+  'musicperception',
+  'musicneuroscience',
+  // Conferences. Avoid bare acronyms that collide with other fields:
+  // 'smpc' (drug SmPCs), 'escom' (a Mexican engineering school), 'rppw'.
+  'icmpc', // every ICMPC, incl. joint ICMPC-ESCOM 2027 (Helsinki, 16-20 Aug 2027)
   'icmpc17',
   'icmpc2023',
   'icmpc23',
   'escom12',
+  'escom13',
+  'escom2027',
   'smpc2024',
   'smpc24',
+  'smpc2026',
+  'smpc26',
+  'smpc2027',
+  'smpc27',
+  'sysmus', // SysMus student conference
+  'neuromusic', // Fondazione Mariani Neurosciences and Music
   // Emoji crossings
   '🎧 🧪',
   '🎧 🔬',
@@ -39,7 +52,8 @@ export const MATCH_PATTERNS: RegExp[] = []
 // DIDs whose posts are always included
 export const MATCH_USERS: string[] = []
 
-// DIDs whose posts are never included
+// DIDs whose posts are never included. Keep the "Currently excluded
+// accounts" table in README.md in sync (see "Excluding an account").
 export const BANNED_USERS: string[] = []
 
 export type FilterConfig = {
