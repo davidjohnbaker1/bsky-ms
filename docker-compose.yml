@@ -1,0 +1,53 @@
+# Production stack: feed generator + Caddy (automatic HTTPS).
+#   docker compose up -d --build     start / redeploy
+#   docker compose logs -f feedgen   follow logs
+# Compose reads .env in this directory for ${FEEDGEN_HOSTNAME}.
+
+services:
+  feedgen:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Container-specific overrides of .env
+      FEEDGEN_LISTENHOST: 0.0.0.0
+      FEEDGEN_PORT: 3000
+      FEEDGEN_SQLITE_LOCATION: /data/db.sqlite
+    volumes:
+      # Host ./data must be writable by uid 1000 (the image's "node" user)
+      - ./data:/data
+    # Not published to the host; only Caddy can reach it
+    expose:
+      - "3000"
+    stop_grace_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - feedgen
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      FEEDGEN_HOSTNAME: ${FEEDGEN_HOSTNAME:?set FEEDGEN_HOSTNAME in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  # Holds TLS certificates; keep it so Let's Encrypt isn't re-queried on every rebuild
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,4 @@
+{$FEEDGEN_HOSTNAME} {
+	encode gzip
+	reverse_proxy feedgen:3000
+}
