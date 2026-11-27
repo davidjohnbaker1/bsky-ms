@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # One PR for routine minor/patch bumps
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Majors that need a deliberate migration (see AGENTS.md)
+      - dependency-name: kysely
+        versions: [">=0.29.0"]
+      - dependency-name: "@atproto/*"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # Stay on the Node LTS line pinned in .nvmrc
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
