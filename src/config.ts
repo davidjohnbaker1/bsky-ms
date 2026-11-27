@@ -1,9 +1,9 @@
 import { Database } from './db'
-import { DidResolver } from '@atproto/identity'
 
+// The feed is public and not personalised, so requests are not authenticated.
+// If per-user results are ever needed, see upstream feed-generator's src/auth.ts.
 export type AppContext = {
   db: Database
-  didResolver: DidResolver
   cfg: Config
 }
 

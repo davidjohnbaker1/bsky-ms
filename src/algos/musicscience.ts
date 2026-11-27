@@ -15,14 +15,21 @@ export const handler = async (ctx: AppContext, params: QueryParams) => {
 
   if (params.cursor) {
     const [indexedAt, cid] = params.cursor.split('::')
-    if (!indexedAt || !cid) {
+    const time = parseInt(indexedAt, 10)
+    if (!indexedAt || !cid || Number.isNaN(time)) {
       throw new InvalidRequestError('malformed cursor')
     }
-    const timeStr = new Date(parseInt(indexedAt, 10)).toISOString()
-    builder = builder
-      .where('post.indexedAt', '<', timeStr)
-      .orWhere((qb) => qb.where('post.indexedAt', '=', timeStr))
-      .where('post.cid', '<', cid)
+    const timeStr = new Date(time).toISOString()
+    // indexedAt < t OR (indexedAt = t AND cid < c), grouped explicitly
+    builder = builder.where((eb) =>
+      eb.or([
+        eb('post.indexedAt', '<', timeStr),
+        eb.and([
+          eb('post.indexedAt', '=', timeStr),
+          eb('post.cid', '<', cid),
+        ]),
+      ]),
+    )
   }
   const res = await builder.execute()
 

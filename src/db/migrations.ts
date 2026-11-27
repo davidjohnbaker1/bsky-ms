@@ -29,3 +29,32 @@ migrations['001'] = {
     await db.schema.dropTable('sub_state').execute()
   },
 }
+
+const archiveColumns = [
+  'author',
+  'text',
+  'createdAt',
+  'langs',
+  'record',
+  'matchedTerm',
+] as const
+
+migrations['002'] = {
+  async up(db: Kysely<unknown>) {
+    // SQLite only allows one column per ALTER TABLE
+    for (const col of archiveColumns) {
+      await db.schema.alterTable('post').addColumn(col, 'text').execute()
+    }
+    await db.schema
+      .createIndex('post_indexed_at_cid_idx')
+      .on('post')
+      .columns(['indexedAt', 'cid'])
+      .execute()
+  },
+  async down(db: Kysely<unknown>) {
+    await db.schema.dropIndex('post_indexed_at_cid_idx').execute()
+    for (const col of archiveColumns) {
+      await db.schema.alterTable('post').dropColumn(col).execute()
+    }
+  },
+}
