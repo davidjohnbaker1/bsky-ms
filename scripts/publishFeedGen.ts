@@ -3,37 +3,28 @@ import { AtpAgent, BlobRef } from '@atproto/api'
 import fs from 'fs/promises'
 import { ids } from '../src/lexicon/lexicons'
 
+// Publishes (or overwrites) the feed record on your Bluesky account.
+// Only needed if the feed's name/description/avatar/hostname changes.
+// Credentials come from .env: BSKY_HANDLE and BSKY_APP_PASSWORD
+// (an App Password, never your main password).
+
+const requireEnv = (name: string): string => {
+  const val = process.env[name]
+  if (!val) throw new Error(`Missing ${name} in .env`)
+  return val
+}
+
 const run = async () => {
   dotenv.config()
 
-  // YOUR bluesky handle
-  // Ex: user.bsky.social
-  const handle = 'davidjohnbaker.bsky.social'
+  const handle = requireEnv('BSKY_HANDLE')
+  const password = requireEnv('BSKY_APP_PASSWORD')
 
-  // YOUR bluesky password, or preferably an App Password (found in your client settings)
-  // Ex: abcd-1234-efgh-5678
-  const password = '3zvs-jt77-m2lr-y343'
-
-  // A short name for the record that will show in urls
-  // Lowercase with no spaces.
-  // Ex: whats-hot
+  // Short name used in the feed URL. Must match src/algos/musicscience.ts
   const recordName = 'musicscience'
-
-  // A display name for your feed
-  // Ex: What's Hot
   const displayName = '#musicscience'
-
-  // (Optional) A description of your feed
-  // Ex: Top trending content from the whole network
   const description = 'A community for all things music and science!'
-
-  // (Optional) The path to an image to be used as your feed's avatar
-  // Ex: ~/path/to/avatar.jpeg
   const avatar: string = './sound-waves.png'
-
-  // -------------------------------------
-  // NO NEED TO TOUCH ANYTHING BELOW HERE
-  // -------------------------------------
 
   if (!process.env.FEEDGEN_SERVICE_DID && !process.env.FEEDGEN_HOSTNAME) {
     throw new Error('Please provide a hostname in the .env file')
@@ -41,7 +32,6 @@ const run = async () => {
   const feedGenDid =
     process.env.FEEDGEN_SERVICE_DID ?? `did:web:${process.env.FEEDGEN_HOSTNAME}`
 
-  // only update this if in a test environment
   const agent = new AtpAgent({ service: 'https://bsky.social' })
   await agent.login({ identifier: handle, password })
 
@@ -75,7 +65,10 @@ const run = async () => {
     },
   })
 
-  console.log('All done 🎉')
+  console.log('All done')
 }
 
-run()
+run().catch((err) => {
+  console.error(err instanceof Error ? err.message : err)
+  process.exit(1)
+})

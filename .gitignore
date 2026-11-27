@@ -1,3 +1,13 @@
+# Project data (SQLite archive and backups)
+data/
+backups/
+*.sqlite
+*.sqlite-*
+*.db
+
+# macOS
+.DS_Store
+
 # Logs
 logs
 *.log
