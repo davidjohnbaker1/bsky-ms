@@ -44,6 +44,17 @@ export const searchPostToRow = (post: SearchPost): Post | null => {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+// The search API answers bursts with 403/429; back off and retry
+const RETRY_DELAYS_MS = [5_000, 15_000, 45_000]
+const fetchWithRetry = async (url: URL): Promise<Response> => {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url)
+    const throttled = res.status === 403 || res.status === 429
+    if (!throttled || attempt >= RETRY_DELAYS_MS.length) return res
+    await sleep(RETRY_DELAYS_MS[attempt])
+  }
+}
+
 async function* searchTerm(q: string, since: string) {
   let cursor: string | undefined
   for (let page = 0; page < MAX_PAGES_PER_TERM; page++) {
@@ -53,7 +64,7 @@ async function* searchTerm(q: string, since: string) {
     url.searchParams.set('since', since)
     url.searchParams.set('limit', '100')
     if (cursor) url.searchParams.set('cursor', cursor)
-    const res = await fetch(url)
+    const res = await fetchWithRetry(url)
     if (!res.ok) throw new Error(`search "${q}" failed: HTTP ${res.status}`)
     const body = (await res.json()) as { posts?: SearchPost[]; cursor?: string }
     yield* body.posts ?? []
