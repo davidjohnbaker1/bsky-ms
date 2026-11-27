@@ -1,12 +1,12 @@
 // One-off backfill: search Bluesky for recent posts containing the tracked
 // terms and archive the ones that pass the same filter as the live stream.
 //
-//   node dist/backfill.js [--days 30] [--dry-run]
+//   node dist/backfill.js [--days 30] [--terms a,b] [--dry-run]
 //   (in Docker: docker compose exec feedgen node dist/backfill.js --days 30)
 //
 // Search is fuzzy, so every result is re-checked with matchPost().
 import dotenv from 'dotenv'
-import { createDb, migrateToLatest } from './db'
+import { createDb, Database, migrateToLatest } from './db'
 import { Post } from './db/schema'
 import { MATCH_TERMS } from './filter'
 import { toPostRow } from './subscription'
@@ -51,7 +51,9 @@ const fetchWithRetry = async (url: URL): Promise<Response> => {
     const res = await fetch(url)
     const throttled = res.status === 403 || res.status === 429
     if (!throttled || attempt >= RETRY_DELAYS_MS.length) return res
-    await sleep(RETRY_DELAYS_MS[attempt])
+    const wait = RETRY_DELAYS_MS[attempt]
+    console.log(`  HTTP ${res.status} for "${url.searchParams.get('q')}", retrying in ${wait / 1000}s`)
+    await sleep(wait)
   }
 }
 
@@ -74,16 +76,28 @@ async function* searchTerm(q: string, since: string) {
   }
 }
 
-const parseArgs = (argv: string[]) => {
-  const i = argv.indexOf('--days')
-  const days = i >= 0 ? Number(argv[i + 1]) : 30
+export const parseArgs = (argv: string[]) => {
+  const flag = (name: string) => {
+    const i = argv.indexOf(name)
+    return i >= 0 ? argv[i + 1] : undefined
+  }
+  const days = Number(flag('--days') ?? 30)
   if (!Number.isFinite(days) || days <= 0) throw new Error('--days must be a positive number')
-  return { days, dryRun: argv.includes('--dry-run') }
+  const terms = flag('--terms')
+    ?.split(',')
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean)
+  return { days, terms, dryRun: argv.includes('--dry-run') }
 }
+
+const countPosts = async (db: Database) =>
+  Number(
+    (await db.selectFrom('post').select((eb) => eb.fn.countAll<number>().as('n')).executeTakeFirstOrThrow()).n,
+  )
 
 const run = async () => {
   dotenv.config()
-  const { days, dryRun } = parseArgs(process.argv.slice(2))
+  const { days, terms, dryRun } = parseArgs(process.argv.slice(2))
   const since = new Date(Date.now() - days * 864e5).toISOString()
   const location = process.env.FEEDGEN_SQLITE_LOCATION
   if (!location || location === ':memory:') {
@@ -91,44 +105,53 @@ const run = async () => {
   }
 
   // The search API rejects some '#' queries; the bare word finds the same posts
-  const queries = new Set(MATCH_TERMS.map((t) => t.trim().toLowerCase().replace(/^#/, '')))
+  const queries = new Set(
+    (terms ?? MATCH_TERMS).map((t) => t.trim().toLowerCase().replace(/^#/, '')),
+  )
+
+  const db = dryRun ? undefined : createDb(location)
+  if (db) await migrateToLatest(db)
+  const before = db ? await countPosts(db) : 0
+
   const rows = new Map<string, Post>()
+  const skipped: string[] = []
   for (const term of queries) {
+    const termRows: Post[] = []
     let seen = 0
-    let kept = 0
     try {
       for await (const post of searchTerm(term, since)) {
         seen++
         const row = searchPostToRow(post)
         if (row && !rows.has(row.uri)) {
           rows.set(row.uri, row)
-          kept++
+          termRows.push(row)
         }
       }
     } catch (err) {
       console.warn(`${term.padEnd(20)} skipped: ${err instanceof Error ? err.message : err}`)
+      skipped.push(term)
       continue
     }
-    console.log(`${term.padEnd(20)} searched ${String(seen).padStart(4)}  new matches ${kept}`)
+    // Write per term so an interrupted run keeps what it already found
+    for (const row of db ? termRows : []) {
+      await db!.insertInto('post').values(row).onConflict((oc) => oc.doNothing()).execute()
+    }
+    console.log(`${term.padEnd(20)} searched ${String(seen).padStart(4)}  new matches ${termRows.length}`)
   }
   console.log(`${rows.size} matching posts from the last ${days} days`)
+  if (skipped.length) {
+    console.log(`some terms were skipped; rerun with --terms ${skipped.join(",")}`)
+  }
 
-  if (dryRun) {
+  if (!db) {
     for (const r of [...rows.values()].slice(0, 10)) {
       console.log(`  ${r.indexedAt.slice(0, 10)} [${r.matchedTerm}] ${r.text?.slice(0, 80).replace(/\n/g, ' ')}`)
     }
     console.log('dry run: nothing written')
     return
   }
-
-  const db = createDb(location)
-  await migrateToLatest(db)
-  const before = await db.selectFrom('post').select((eb) => eb.fn.countAll<number>().as('n')).executeTakeFirstOrThrow()
-  for (const row of rows.values()) {
-    await db.insertInto('post').values(row).onConflict((oc) => oc.doNothing()).execute()
-  }
-  const after = await db.selectFrom('post').select((eb) => eb.fn.countAll<number>().as('n')).executeTakeFirstOrThrow()
-  console.log(`inserted ${Number(after.n) - Number(before.n)} new rows (archive now ${after.n})`)
+  const after = await countPosts(db)
+  console.log(`inserted ${after - before} new rows (archive now ${after})`)
   await db.destroy()
 }
 
