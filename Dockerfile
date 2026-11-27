@@ -2,6 +2,11 @@
 
 # --- build: install all deps, compile TypeScript, then drop dev deps ---
 FROM node:24-bookworm-slim AS build
+# better-sqlite3 ships no prebuilt binaries for current releases, so npm
+# compiles it with node-gyp. Toolchain lives only in this stage.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends python3 make g++ \
+  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
