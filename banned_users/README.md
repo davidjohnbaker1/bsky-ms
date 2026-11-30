@@ -1,6 +1,6 @@
 # Excluded accounts
 
-Posts from these accounts are not shown in the `#musicscience` feed, and their existing posts have been removed from the feed's archive. Accounts are excluded for AI-generated spam, off-topic spam, or abuse. They are also excluded on request: opt-outs are always granted, and they are listed as "Opt-out request" without a handle or evidence link.
+Posts from these accounts are not shown in the `#musicscience` feed, and their existing posts have been removed from the feed's archive. Accounts are excluded primarily for AI-generated, off-topic spam, or abuse. They are also excluded on request: opt-outs are always granted, and they are listed as "Opt-out request" without a handle or evidence link.
 
 If you think your account is listed by mistake, message [@davidjohnbaker.bsky.social](https://bsky.app/profile/davidjohnbaker.bsky.social) or [open an issue](https://github.com/davidjohnbaker1/bsky-ms/issues/new). Exclusions can be reversed.
 
@@ -8,6 +8,7 @@ If you think your account is listed by mistake, message [@davidjohnbaker.bsky.so
 |---|---|---|---|---|
 | [@monumental-movement-records.mastodon.social.ap.brid.gy](https://bsky.app/profile/monumental-movement-records.mastodon.social.ap.brid.gy) | `did:plc:jjiytw5aumnfowzxmr4wlq5p` | [YouTube video](https://www.youtube.com/watch?v=oY7f7CBzilE) | User posted YT video clearly labeled as AI | 2026-11-30 |
 | [@aie-music.bsky.social](https://bsky.app/profile/aie-music.bsky.social) | `did:plc:k4fowhugjoo3yv24qahqhvln` | [YouTube video](https://www.youtube.com/watch?v=1e0WA-Cs5vs) | User posted YT video clearly labeled as AI | 2026-11-30 |
+| [@mmr3cords.bsky.social](https://bsky.app/profile/mmr3cords.bsky.social) | `did:plc:aw3bwefrkzhpt2enywvfzurm` | [YouTube video](https://www.youtube.com/watch?v=oY7f7CBzilE) | Link to AI-labeled YT video | 2026-11-30 |
 
 <!--
 Maintainers: one row per account. The DID column must match BANNED_USERS in

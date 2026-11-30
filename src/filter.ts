@@ -57,6 +57,7 @@ export const MATCH_USERS: string[] = []
 export const BANNED_USERS: string[] = [
   'did:plc:jjiytw5aumnfowzxmr4wlq5p', // monumental-movement-records (bridged), AI video, 2026-11-30
   'did:plc:k4fowhugjoo3yv24qahqhvln', // aie-music, AI video, 2026-11-30
+  'did:plc:aw3bwefrkzhpt2enywvfzurm', // mmr3cords, AI video, 2026-11-30
 ]
 
 export type FilterConfig = {
