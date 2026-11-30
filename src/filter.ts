@@ -52,9 +52,12 @@ export const MATCH_PATTERNS: RegExp[] = []
 // DIDs whose posts are always included
 export const MATCH_USERS: string[] = []
 
-// DIDs whose posts are never included. Keep the "Currently excluded
-// accounts" table in README.md in sync (see "Excluding an account").
-export const BANNED_USERS: string[] = []
+// DIDs whose posts are never included; their archived posts are deleted at
+// startup. Must match the table in banned_users/README.md (test enforces it).
+export const BANNED_USERS: string[] = [
+  'did:plc:jjiytw5aumnfowzxmr4wlq5p', // monumental-movement-records (bridged), AI video, 2026-11-30
+  'did:plc:k4fowhugjoo3yv24qahqhvln', // aie-music, AI video, 2026-11-30
+]
 
 export type FilterConfig = {
   terms: string[]

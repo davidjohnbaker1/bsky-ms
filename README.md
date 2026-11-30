@@ -73,11 +73,7 @@ An excluded account's posts stop appearing in the feed. Posts already stored are
 
 ### Currently excluded accounts
 
-| Account | Reason | Since |
-|---|---|---|
-| _None_ | | |
-
-This table mirrors `BANNED_USERS` in [`src/filter.ts`](src/filter.ts), which is what the server actually enforces.
+The list of excluded accounts, with evidence and reasons, is in [`banned_users/README.md`](banned_users/README.md). It mirrors `BANNED_USERS` in [`src/filter.ts`](src/filter.ts), which is what the server actually enforces.
 
 ## Add your conference or hashtag
 
@@ -180,23 +176,24 @@ curl "http://localhost:3000/xrpc/app.bsky.feed.getFeedSkeleton?feed=at://did:plc
 
 ### Excluding an account
 
-1. Find the account's DID: open their profile and run `curl "https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle=HANDLE"`.
+1. Find the account's DID: `curl "https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle=HANDLE"`.
 2. Add it to `BANNED_USERS` in `src/filter.ts` with a short comment:
    ```ts
    export const BANNED_USERS: string[] = [
-     'did:plc:xxxx', // spam, 2026-11-27
+     'did:plc:xxxx', // AI spam, 2026-11-30
    ]
    ```
-3. Add a row to [Currently excluded accounts](#currently-excluded-accounts). For spam or abuse, show the handle. For opt-outs, write "Opt-out request" and leave out the handle.
-4. Commit, push, and deploy (`git pull && docker compose up -d --build`).
-5. Remove the account's existing posts from the archive on the server. Take a backup first:
+3. Add a row to [`banned_users/README.md`](banned_users/README.md) with the handle, DID, a link to an evidence post, a short note, and the date. For opt-outs, write "Opt-out request" in place of the handle, and leave out the evidence. `npm test` fails if the table and `BANNED_USERS` disagree.
+4. Commit and push. Then on the server, take a backup and deploy:
    ```bash
    cd /opt/bsky-ms
-   scripts/backup.sh
-   sqlite3 data/db.sqlite "delete from post where author = 'did:plc:xxxx';"
+   sudo scripts/backup.sh
+   sudo git pull && sudo docker compose up -d --build
+   sudo docker compose logs feedgen | grep "banned accounts"
    ```
+   At startup the server deletes archived posts by every account in `BANNED_USERS`, and logs `removed N archived posts by banned accounts`. No manual SQL is needed.
 
-To reverse an exclusion, remove the DID from `BANNED_USERS` and the row from the table, then deploy. Posts made during the exclusion can be recovered with `docker compose exec feedgen node dist/backfill.js --days N`.
+To reverse an exclusion, remove the DID from `BANNED_USERS` and the table row, then deploy. Deleted posts can be recovered from a backup or with `docker compose exec feedgen node dist/backfill.js --days N`.
 
 ### Secrets
 

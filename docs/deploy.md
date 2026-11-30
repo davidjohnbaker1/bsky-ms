@@ -44,6 +44,7 @@ Stack: Docker Compose with two containers, `feedgen` (this app) and `caddy` (rev
 | Restart | `sudo docker compose restart feedgen` |
 | Query archive | `sqlite3 -readonly data/db.sqlite "select count(*) from post"` |
 | Manual backup | `sudo scripts/backup.sh` |
+| Exclude accounts | Push the `BANNED_USERS` change, then `sudo scripts/backup.sh && sudo git pull && sudo docker compose up -d --build`. Startup deletes their archived posts (see README "Excluding an account"). |
 | Copy latest backup to laptop | `scp root@bsky-ms.davidjohnbaker.dev:/opt/bsky-ms/backups/db-*.sqlite.gz .` (then `gunzip`) |
 
 Containers restart on their own after crashes and reboots (`restart: unless-stopped`, and Docker starts at boot).
