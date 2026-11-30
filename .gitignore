@@ -5,6 +5,9 @@ backups/
 *.sqlite-*
 *.db
 
+# Local assistant files; contain private server access notes, never commit
+.posit/
+
 # macOS
 .DS_Store
 

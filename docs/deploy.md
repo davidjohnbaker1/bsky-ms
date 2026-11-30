@@ -6,7 +6,7 @@ Stack: Docker Compose with two containers, `feedgen` (this app) and `caddy` (rev
 
 ## First-time setup
 
-1. **Droplet.** Create a small Ubuntu droplet. The DigitalOcean "Docker on Ubuntu" 1-click image works, or install Docker Engine plus the compose plugin yourself. Add your SSH key.
+1. **Droplet.** Create a small Ubuntu droplet. The DigitalOcean "Docker on Ubuntu" 1-click image works, or install Docker Engine plus the compose plugin yourself.
 2. **Firewall.** Allow 22, 80, and 443 only (DO Cloud Firewall or `ufw`). Port 3000 is never published.
 3. **DNS.** Point the `A` record for `bsky-ms.davidjohnbaker.dev` at the droplet IP. Wait until `dig +short bsky-ms.davidjohnbaker.dev` returns it. Caddy needs this before it can get a certificate.
 4. **Code and config:**
@@ -45,7 +45,7 @@ Stack: Docker Compose with two containers, `feedgen` (this app) and `caddy` (rev
 | Query archive | `sqlite3 -readonly data/db.sqlite "select count(*) from post"` |
 | Manual backup | `sudo scripts/backup.sh` |
 | Exclude accounts | Push the `BANNED_USERS` change, then `sudo scripts/backup.sh && sudo git pull && sudo docker compose up -d --build`. Startup deletes their archived posts (see README "Excluding an account"). |
-| Copy latest backup to laptop | `scp root@bsky-ms.davidjohnbaker.dev:/opt/bsky-ms/backups/db-*.sqlite.gz .` (then `gunzip`) |
+| Copy latest backup off the server | Copy the newest `backups/db-*.sqlite.gz`, then `gunzip` it |
 
 Containers restart on their own after crashes and reboots (`restart: unless-stopped`, and Docker starts at boot).
 

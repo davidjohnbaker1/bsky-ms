@@ -184,14 +184,7 @@ curl "http://localhost:3000/xrpc/app.bsky.feed.getFeedSkeleton?feed=at://did:plc
    ]
    ```
 3. Add a row to [`banned_users/README.md`](banned_users/README.md) with the handle, DID, a link to an evidence post, a short note, and the date. For opt-outs, write "Opt-out request" in place of the handle, and leave out the evidence. `npm test` fails if the table and `BANNED_USERS` disagree.
-4. Commit and push. Then on the server, take a backup and deploy:
-   ```bash
-   cd /opt/bsky-ms
-   sudo scripts/backup.sh
-   sudo git pull && sudo docker compose up -d --build
-   sudo docker compose logs feedgen | grep "banned accounts"
-   ```
-   At startup the server deletes archived posts by every account in `BANNED_USERS`, and logs `removed N archived posts by banned accounts`. No manual SQL is needed.
+4. Commit, push, take a backup, and deploy (see [`docs/deploy.md`](docs/deploy.md)). At startup the server deletes archived posts by every account in `BANNED_USERS`, and logs `removed N archived posts by banned accounts`. No manual SQL is needed.
 
 To reverse an exclusion, remove the DID from `BANNED_USERS` and the table row, then deploy. Deleted posts can be recovered from a backup or with `docker compose exec feedgen node dist/backfill.js --days N`.
 
