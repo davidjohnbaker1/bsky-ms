@@ -6,13 +6,16 @@ Run by [@davidjohnbaker.bsky.social](https://bsky.app/profile/davidjohnbaker.bsk
 
 ## How to get your post in the feed
 
-Put **any one** of these in the text of your post:
+Put **any one** of the tracked tags in the text of your post:
 
-| Include | Example post |
-|---|---|
-| `#musicscience` | New paper on groove and timing #musicscience |
-| A conference tag: `#ICMPC…`, `#ESCOM2027`, `#SMPC2026`/`#SMPC2027`, `#SysMus`, `#Neuromusic` | See you in Helsinki! #ICMPC19 |
-| An emoji pair with **no space**: 🎧 or 🎵 + 🧪 🔬 🧬 ⚕️ 🥼 📏 ⚙️ 🧠, or 🎻🧠 | Lab meeting today 🎧🧪 |
+| | Tracked ✅ | Not tracked ❌ |
+|---|---|---|
+| Community | `#musicscience` | `musicscience` (no #), `music and science`, `#musicpsych`, `#musicpsychology`, `#musiccognition`, `#musicperception`, `#musicneuroscience` |
+| ICMPC | `#ICMPC` + anything after it, e.g. `#ICMPC19`, `#ICMPC2027`, `#ICMPCESCOM2027` | |
+| ESCOM | `#ESCOM2027`, `#ESCOM13`, `#ESCOM12` | `#ESCOM` |
+| SMPC | `#SMPC2027`, `#SMPC27`, `#SMPC2026`, `#SMPC26`, `#SMPC2024`, `#SMPC24` | `#SMPC` |
+| Other meetings | `#SysMus`, `#Neuromusic` | `#RPPW` |
+| Emoji | 🎧🧪 🎧🔬 🎧🧬 🎧⚕️ 🎧🥼 �📏 🎧⚙️ 🎧🧠<br>🎵🧪 🎵🔬 🎵🧬 🎵⚕️ 🎵🥼 🎵📏 🎵⚙️ 🎵🧠<br>🎻🧠 | 🎧 🧪 (any pair with a space between) |
 
 Capitals don't matter. Only the text of the post counts, not image alt text or link previews. Full details are [below](#what-gets-a-post-into-the-feed).
 
