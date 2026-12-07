@@ -29,9 +29,14 @@ describe('matchPost', () => {
     expect(matchPost('youtube.com/watch?v=rPpw', 'did:x')).toBeNull()
   })
 
-  it('matches emoji crossings at the end of a post', () => {
-    expect(matchPost('new paper 🎵 🧠', 'did:x')).toBe('🎵 🧠')
-    expect(matchPost('🎧 🔬', 'did:x')).toBe('🎧 🔬')
+  it('matches emoji crossings with no space between them', () => {
+    expect(matchPost('new paper 🎵🧠', 'did:x')).toBe('🎵🧠')
+    expect(matchPost('🎧🔬', 'did:x')).toBe('🎧🔬')
+    expect(matchPost('catches a fair amount of non 🎧🧪 tweets', 'did:x')).toBe('🎧🧪')
+  })
+
+  it('no longer matches spaced emoji crossings', () => {
+    expect(matchPost('new paper 🎵 🧠', 'did:x')).toBeNull()
   })
 
   it('returns null for unrelated posts', () => {

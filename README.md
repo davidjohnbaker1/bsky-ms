@@ -22,7 +22,7 @@ A post appears in the feed if its **text** contains any of the terms below.
 | ICMPC & ESCOM | `icmpc` (every ICMPC, e.g. `#ICMPC2027`, `ICMPC19`), `escom2027`, `icmpc19`, `icmpcescom2027`, `escom13`, plus past `escom12` |
 | SMPC | `smpc2026`, `smpc26`, `smpc2027`, `smpc27`, plus past `smpc2024`, `smpc24` |
 | Other meetings | `sysmus` (SysMus student conference), `neuromusic` (Neurosciences and Music) |
-| Emoji pairs | 🎧 or 🎵 followed by a space and one of 🧪 🔬 🧬 ⚕️ 🥼 📏 ⚙️ 🧠, plus 🎻 🧠 |
+| Emoji pairs | 🎧 or 🎵 directly followed by one of 🧪 🔬 🧬 ⚕️ 🥼 📏 ⚙️ 🧠, plus 🎻🧠 |
 
 Coming up: the joint **ICMPC–ESCOM 2027** conference, Helsinki and online, 16–20 August 2027. Use `#ICMPC19`, `#ESCOM2027` or `#ICMPCESCOM2027`.
 
@@ -30,7 +30,7 @@ How matching works:
 
 - **Case doesn't matter.** `#ICMPC2023`, `#icmpc2023`, and `ICMPC 2023` all match.
 - **A term can appear inside a longer word.** For example, `icmpc` matches `#ICMPC2025` and `ICMPC17`, and `smpc24` matches `#SMPC24`. You don't need the `#`.
-- **Emoji pairs need a single space between them**, e.g. `🎵 🧠`.
+- **Emoji pairs must have no space between them**, e.g. `🎵🧠`.
 - **Only the post's text is checked.** Image alt text, link previews, and quoted posts are not searched. Reposts don't count; replies and quote posts do if their own text matches.
 - **Coverage starts when the feed's server is running.** The feed can't pick up posts made while it was offline.
 

@@ -23,24 +23,24 @@ export const MATCH_TERMS: string[] = [
   'smpc27',
   'sysmus', // SysMus student conference
   'neuromusic', // Fondazione Mariani Neurosciences and Music
-  // Emoji crossings
-  '🎧 🧪',
-  '🎧 🔬',
-  '🎧 🧬',
-  '🎧 ⚕️',
-  '🎧 🥼',
-  '🎧 📏',
-  '🎧 ⚙️',
-  '🎧 🧠',
-  '🎵 🔬',
-  '🎵 🧪',
-  '🎵 🧬',
-  '🎵 ⚕️',
-  '🎵 🥼',
-  '🎵 📏',
-  '🎵 ⚙️',
-  '🎵 🧠', // Sinead addition
-  '🎻 🧠', // Psyche addition
+  // Emoji crossings (no space between the two emoji)
+  '🎧🧪',
+  '🎧🔬',
+  '🎧🧬',
+  '🎧⚕️',
+  '🎧🥼',
+  '🎧📏',
+  '🎧⚙️',
+  '🎧🧠',
+  '🎵🔬',
+  '🎵🧪',
+  '🎵🧬',
+  '🎵⚕️',
+  '🎵🥼',
+  '🎵📏',
+  '🎵⚙️',
+  '🎵🧠', // Sinead addition
+  '🎻🧠', // Psyche addition
 ]
 
 export const MATCH_PATTERNS: RegExp[] = []
