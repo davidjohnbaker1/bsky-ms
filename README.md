@@ -4,6 +4,18 @@
 
 Run by [@davidjohnbaker.bsky.social](https://bsky.app/profile/davidjohnbaker.bsky.social).
 
+## How to get your post in the feed
+
+Put **any one** of these in the text of your post:
+
+| Include | Example post |
+|---|---|
+| `#musicscience` | New paper on groove and timing #musicscience |
+| A conference tag: `#ICMPC…`, `#ESCOM2027`, `#SMPC2026`/`#SMPC2027`, `#SysMus`, `#Neuromusic` | See you in Helsinki! #ICMPC19 |
+| An emoji pair with **no space**: 🎧 or 🎵 + 🧪 🔬 🧬 ⚕️ 🥼 📏 ⚙️ 🧠, or 🎻🧠 | Lab meeting today 🎧🧪 |
+
+Capitals don't matter. Only the text of the post counts, not image alt text or link previews. Full details are [below](#what-gets-a-post-into-the-feed).
+
 - [What gets a post into the feed](#what-gets-a-post-into-the-feed)
 - [What is saved](#what-is-saved)
 - [Moderation and excluded accounts](#moderation-and-excluded-accounts)
