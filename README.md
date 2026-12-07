@@ -18,13 +18,13 @@ A post appears in the feed if its **text** contains any of the terms below.
 
 | Kind | Terms |
 |---|---|
-| Community tags | `musicscience`, `music and science`, `musicpsych` (also covers `#MusicPsychology`), `musiccognition`, `musicperception`, `musicneuroscience` |
-| ICMPC & ESCOM | `icmpc` (every ICMPC, e.g. `#ICMPC2027`, `ICMPC19`), `escom2027`, `escom13`, plus past `escom12` |
+| Community tag | `#musicscience` |
+| ICMPC & ESCOM | `icmpc` (every ICMPC, e.g. `#ICMPC2027`, `ICMPC19`), `escom2027`, `icmpc19`, `icmpcescom2027`, `escom13`, plus past `escom12` |
 | SMPC | `smpc2026`, `smpc26`, `smpc2027`, `smpc27`, plus past `smpc2024`, `smpc24` |
 | Other meetings | `sysmus` (SysMus student conference), `neuromusic` (Neurosciences and Music) |
 | Emoji pairs | 🎧 or 🎵 followed by a space and one of 🧪 🔬 🧬 ⚕️ 🥼 📏 ⚙️ 🧠, plus 🎻 🧠 |
 
-Coming up: the joint **ICMPC–ESCOM 2027** conference, Helsinki and online, 16–20 August 2027. Use `#ICMPC2027` or `#ESCOM2027`.
+Coming up: the joint **ICMPC–ESCOM 2027** conference, Helsinki and online, 16–20 August 2027. Use `#ICMPC19`, `#ESCOM2027` or `#ICMPCESCOM2027`.
 
 How matching works:
 

@@ -2,14 +2,8 @@
 // case-insensitive substring match, so 'icmpc' also catches 'icmpc2023' etc.
 // Edit this list to change what the feed picks up.
 export const MATCH_TERMS: string[] = [
-  // Community tags. 'musicpsych' also covers '#musicpsychology'.
+  // Community tag
   '#musicscience',
-  'musicscience',
-  'music and science',
-  'musicpsych',
-  'musiccognition',
-  'musicperception',
-  'musicneuroscience',
   // Conferences. Avoid bare acronyms that collide with other fields:
   // 'smpc' (drug SmPCs), 'escom' (a Mexican engineering school), 'rppw'.
   'icmpc', // every ICMPC, incl. joint ICMPC-ESCOM 2027 (Helsinki, 16-20 Aug 2027)
@@ -19,6 +13,8 @@ export const MATCH_TERMS: string[] = [
   'escom12',
   'escom13',
   'escom2027',
+  'icmpc19',
+  'icmpcescom2027',
   'smpc2024',
   'smpc24',
   'smpc2026',

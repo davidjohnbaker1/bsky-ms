@@ -3,8 +3,8 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { createDb, migrateToLatest } from '../src/db'
 import { Post } from '../src/db/schema'
-import { BANNED_USERS } from '../src/filter'
-import { purgeBannedPosts } from '../src/moderation'
+import { BANNED_USERS, makeMatcher } from '../src/filter'
+import { purgeBannedPosts, purgeStaleTermPosts } from '../src/moderation'
 
 const row = (did: string, i: number, withAuthor = true): Post => ({
   uri: `at://${did}/app.bsky.feed.post/${i}`,
@@ -42,6 +42,31 @@ describe('purgeBannedPosts', () => {
       'at://did:plc:spammer/app.bsky.feed.post/4',
     ])
     expect(await purgeBannedPosts(db, [])).toBe(0)
+  })
+})
+
+describe('purgeStaleTermPosts', () => {
+  it('deletes only rows that matched solely via a removed term', async () => {
+    const db = createDb(':memory:')
+    await migrateToLatest(db)
+    const mk = (i: number, text: string, matchedTerm: string | null) => ({
+      ...row('did:plc:ok', i),
+      text,
+      matchedTerm,
+    })
+    await db
+      .insertInto('post')
+      .values([
+        mk(1, '#musicscience', '#musicscience'),
+        mk(2, 'musiccognition lab', 'musiccognition'),
+        mk(3, 'musiccognition at #icmpc19', 'musiccognition'),
+        { ...mk(4, '', null), text: null },
+      ])
+      .execute()
+    const match = makeMatcher({ terms: ['#musicscience', 'icmpc'], patterns: [], users: [], banned: [] })
+    expect(await purgeStaleTermPosts(db, ['#musicscience', 'icmpc'], match)).toBe(1)
+    const left = await db.selectFrom('post').select('uri').orderBy('uri').execute()
+    expect(left.map((r) => r.uri.split('/').pop())).toEqual(['1', '3', '4'])
   })
 })
 

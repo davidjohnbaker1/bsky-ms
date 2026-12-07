@@ -10,13 +10,17 @@ describe('matchPost', () => {
   })
 
   it('matches community tags and current conferences', () => {
-    expect(matchPost('New paper! #MusicPsychology', 'did:x')).toBe('musicpsych')
-    expect(matchPost('#MusicCognition', 'did:x')).toBe('musiccognition')
-    expect(matchPost('#MusicPerception', 'did:x')).toBe('musicperception')
+    expect(matchPost('#ICMPC19 is coming', 'did:x')).toBe('icmpc19')
+    expect(matchPost('#ICMPCESCOM2027 Helsinki', 'did:x')).toBe('icmpcescom2027')
     expect(matchPost('Slides from #SMPC2026', 'did:x')).toBe('smpc2026')
     expect(matchPost('Abstracts due for #ICMPC2027 / #ESCOM2027', 'did:x')).toBe('escom2027')
     expect(matchPost('Join the #SysMus committee', 'did:x')).toBe('sysmus')
     expect(matchPost('Next NEUROMUSIC is in Japan', 'did:x')).toBe('neuromusic')
+  })
+
+  it('no longer matches removed community terms', () => {
+    for (const t of ['musicscience', 'music and science', '#MusicPsychology', '#MusicCognition', '#MusicPerception', '#MusicNeuroscience'])
+      expect(matchPost(`talking about ${t}`, 'did:x')).toBeNull()
   })
 
   it('avoids known false positives from bare acronyms', () => {
