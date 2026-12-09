@@ -56,6 +56,7 @@ export const BANNED_USERS: string[] = [
   'did:plc:jjiytw5aumnfowzxmr4wlq5p', // monumental-movement-records (bridged), AI video, 2026-11-30
   'did:plc:k4fowhugjoo3yv24qahqhvln', // aie-music, AI video, 2026-11-30
   'did:plc:aw3bwefrkzhpt2enywvfzurm', // mmr3cords, AI video, 2026-11-30
+  'did:plc:uaxoxlcfq2sral2yvcozvtbn', // baileygvt, emoji-only replies, 2026-12-08
 ]
 
 export type FilterConfig = {
