@@ -21,6 +21,8 @@ export const MATCH_TERMS: string[] = [
   'smpc26',
   'smpc2027',
   'smpc27',
+  // Not bare 'apscom': it is also an IET power-systems conference in Hong Kong
+  'apscom2026', // Asia-Pacific Society for the Cognitive Sciences of Music, 2026
   'sysmus', // SysMus student conference
   'neuromusic', // Fondazione Mariani Neurosciences and Music
   // Emoji crossings (no space between the two emoji)

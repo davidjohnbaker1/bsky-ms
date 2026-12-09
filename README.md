@@ -14,6 +14,7 @@ Put **any one** of the tracked tags in the text of your post:
 | ICMPC | `#ICMPC` + anything after it, e.g. `#ICMPC19`, `#ICMPC2027`, `#ICMPCESCOM2027` | |
 | ESCOM | `#ESCOM2027`, `#ESCOM13`, `#ESCOM12` | `#ESCOM` |
 | SMPC | `#SMPC2027`, `#SMPC27`, `#SMPC2026`, `#SMPC26`, `#SMPC2024`, `#SMPC24` | `#SMPC` |
+| APSCOM | `#APSCOM2026` | `#APSCOM` |
 | Other meetings | `#SysMus`, `#Neuromusic` | `#RPPW` |
 | Emoji | 🎧🧪<br>🎧🔬<br>🎧🧬<br>🎧⚕️<br>🎧🥼<br>🎧📏<br>🎧⚙️<br>🎧🧠<br>🎵🧪<br>🎵🔬<br>🎵🧬<br>🎵⚕️<br>🎵🥼<br>🎵📏<br>🎵⚙️<br>🎵🧠<br>🎻🧠 | 🎧 🧪 (any pair with a space between) |
 
@@ -36,6 +37,7 @@ A post appears in the feed if its **text** contains any of the terms below.
 | Community tag | `#musicscience` |
 | ICMPC & ESCOM | `icmpc` (every ICMPC, e.g. `#ICMPC2027`, `ICMPC19`), `escom2027`, `icmpc19`, `icmpcescom2027`, `escom13`, plus past `escom12` |
 | SMPC | `smpc2026`, `smpc26`, `smpc2027`, `smpc27`, plus past `smpc2024`, `smpc24` |
+| APSCOM | `apscom2026` (Asia-Pacific Society for the Cognitive Sciences of Music) |
 | Other meetings | `sysmus` (SysMus student conference), `neuromusic` (Neurosciences and Music) |
 | Emoji pairs | 🎧 or 🎵 directly followed by one of 🧪 🔬 🧬 ⚕️ 🥼 📏 ⚙️ 🧠, plus 🎻🧠 |
 

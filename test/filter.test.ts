@@ -14,6 +14,7 @@ describe('matchPost', () => {
     expect(matchPost('#ICMPCESCOM2027 Helsinki', 'did:x')).toBe('icmpcescom2027')
     expect(matchPost('Slides from #SMPC2026', 'did:x')).toBe('smpc2026')
     expect(matchPost('Abstracts due for #ICMPC2027 / #ESCOM2027', 'did:x')).toBe('escom2027')
+    expect(matchPost('Poster session at #APSCOM2026', 'did:x')).toBe('apscom2026')
     expect(matchPost('Join the #SysMus committee', 'did:x')).toBe('sysmus')
     expect(matchPost('Next NEUROMUSIC is in Japan', 'did:x')).toBe('neuromusic')
   })
