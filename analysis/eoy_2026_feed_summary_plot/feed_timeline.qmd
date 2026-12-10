@@ -1,0 +1,244 @@
+---
+title: "#musicscience feed: cumulative posts over time"
+date: 2026-12-10
+format:
+  html:
+    embed-resources: true
+    code-fold: true
+execute:
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    # ragg falls back to an emoji font, so emoji terms don't render as boxes
+    dev: ragg_png
+---
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(httr2)
+library(patchwork)
+```
+
+## Import
+
+`data/feed_posts.csv` is the export of the feed generator's `post` table (see
+`README.md`). The post date is `createdAt` (the time the client reported) and
+falls back to `indexedAt` when that is missing.
+
+```{r}
+#| label: import
+posts_raw <- read_csv(
+  "data/feed_posts.csv",
+  col_types = cols(.default = col_character())
+)
+
+posts <- posts_raw |>
+  mutate(
+    created = ymd_hms(createdAt, quiet = TRUE),
+    indexed = ymd_hms(indexedAt, quiet = TRUE),
+    date = coalesce(created, indexed),
+    matchedTerm = replace_na(matchedTerm, "(not recorded)")
+  ) |>
+  arrange(date)
+
+posts |>
+  summarise(
+    posts = n(),
+    authors = n_distinct(author),
+    missing_createdAt = sum(is.na(created)),
+    missing_term = sum(matchedTerm == "(not recorded)"),
+    first = min(date),
+    last = max(date)
+  )
+```
+
+## Resolve handles
+
+Authors are stored as DIDs. Look up their current handles with the public
+Bluesky API (25 at a time) and cache the results, so later renders don't need
+the network. A DID that can't be resolved (for example, a deleted account) keeps
+its DID as the label.
+
+```{r}
+#| label: handles
+lookup_handles <- function(dids) {
+  if (length(dids) == 0) return(tibble(did = character(), handle = character()))
+  split(dids, ceiling(seq_along(dids) / 25)) |>
+    map(\(chunk) {
+      tryCatch(
+        request("https://public.api.bsky.app/xrpc/app.bsky.actor.getProfiles") |>
+          req_url_query(actors = chunk, .multi = "explode") |>
+          req_retry(max_tries = 3) |>
+          req_perform() |>
+          resp_body_json() |>
+          pluck("profiles") |>
+          map(\(p) tibble(did = p$did, handle = p$handle)) |>
+          list_rbind(),
+        error = \(e) tibble(did = character(), handle = character())
+      )
+    }) |>
+    list_rbind()
+}
+
+cache_path <- "data/handles.csv"
+cache <- if (file.exists(cache_path)) {
+  read_csv(cache_path, col_types = "cc")
+} else {
+  tibble(did = character(), handle = character())
+}
+new <- lookup_handles(setdiff(unique(posts$author), cache$did))
+handles <- bind_rows(cache, new) |> distinct(did, .keep_all = TRUE)
+write_csv(handles, cache_path)
+
+posts <- posts |>
+  left_join(handles, by = c("author" = "did")) |>
+  mutate(handle = coalesce(handle, author))
+```
+
+## Conferences
+
+```{r}
+#| label: conferences
+# Conferences on the same start date share one line and one label
+conferences <- read_csv("conferences.csv", col_types = "cDDc") |>
+  filter(start >= as_date(min(posts$date)), start <= as_date(max(posts$date))) |>
+  # Drop the "(City)" part to keep plot labels short
+  mutate(conference = str_remove(conference, "\\s*\\(.*\\)")) |>
+  summarise(label = paste(conference, collapse = " / "), .by = start) |>
+  mutate(start = as_datetime(start))
+
+conferences
+```
+
+## Timeline and top posters
+
+Left: each point is one post, placed at its date and its running total in the
+feed. Right: post counts for the most active posters, split by term. Both panels
+share one colour scale for the filter term. The six most common terms get their
+own colour and the rest are grouped as "other". Dashed lines mark conference
+start dates, and the dotted line marks the #MUSICONNEX hashtag (22 Sep).
+
+```{r}
+#| label: fig-timeline
+#| fig-width: 18
+#| fig-height: 10
+#| fig-cap: "Cumulative posts in the #musicscience feed (left) and the most active posters (right), coloured by matched term."
+plot_data <- posts |>
+  mutate(
+    cumulative = row_number(),
+    term = fct_lump_n(fct_infreq(matchedTerm), n = 6, other_level = "other")
+  )
+
+# Named palette shared by both panels so a term has the same colour in each
+term_levels <- levels(plot_data$term)
+# ColorBrewer Pastel1, skipping its pale yellow (invisible on white) and grey
+term_pal <- setNames(
+  RColorBrewer::brewer.pal(9, "Pastel1")[-c(6, 9)][seq_along(term_levels)],
+  term_levels
+)
+term_pal["other"] <- "grey85"
+term_scale <- scale_fill_manual(
+  values = term_pal, drop = FALSE, name = "Matched term"
+)
+
+# Non-conference events, drawn as dotted lines
+events <- tribble(
+  ~date,                     ~label,                      ~top,
+  as_datetime("2026-09-22"), "#MUSICONNEX", TRUE
+)
+
+annotation_size <- 6.5
+
+timeline <- ggplot(plot_data, aes(date, cumulative)) +
+  geom_step(colour = "grey70") +
+  geom_point(aes(fill = term), shape = 21, stroke = 0, size = 3.5, show.legend = FALSE) +
+  geom_vline(data = conferences, aes(xintercept = start), linetype = "dashed") +
+  geom_text(
+    # AMPS/APSCOM's label goes bottom-right of its line, clear of the recent points
+    data = conferences |> mutate(bottom = str_detect(label, "AMPS")),
+    aes(
+      x = start,
+      y = if_else(bottom, -Inf, Inf),
+      hjust = if_else(bottom, -0.05, 1.05),
+      vjust = if_else(bottom, 1.5, -0.5),
+      label = label
+    ),
+    angle = 90, size = annotation_size
+  ) +
+  geom_vline(data = events, aes(xintercept = date), linetype = "dotted") +
+  geom_text(
+    # Labels placed at top or bottom to stay clear of points and other labels
+    data = events,
+    aes(
+      x = date,
+      y = if_else(top, Inf, -Inf),
+      hjust = if_else(top, 1.05, -0.05),
+      label = label
+    ),
+    angle = 90, vjust = -0.5, size = annotation_size
+  ) +
+  # Extra room on the right for the AMPS/APSCOM label
+  scale_x_datetime(expand = expansion(mult = c(0.03, 0.06))) +
+  term_scale +
+  labs(x = NULL, y = "Cumulative posts") +
+  theme_minimal(base_size = 22) +
+  theme(panel.grid.major.x = element_blank(), panel.grid.minor.x = element_blank())
+
+# Posts per term; the x labels are hidden because the shared legend names the terms
+term_bars <- ggplot(plot_data, aes(term, fill = term)) +
+  geom_bar() +
+  term_scale +
+  labs(
+    x = NULL,
+    y = "Posts",
+    subtitle = str_glue(
+      "{nrow(plot_data)} posts from {n_distinct(plot_data$author)} unique posters"
+    )
+  ) +
+  theme_minimal(base_size = 22) +
+  theme(
+    axis.text.x = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor.x = element_blank()
+  )
+
+n_top <- 15
+poster_totals <- plot_data |>
+  count(handle, name = "total") |>
+  filter(min_rank(desc(total)) <= n_top)
+
+top_posters <- plot_data |>
+  count(handle, term) |>
+  inner_join(poster_totals, by = "handle")
+
+posters <- ggplot(top_posters, aes(n, fct_reorder(handle, total), fill = term)) +
+  geom_col() +
+  term_scale +
+  labs(x = "Posts", y = NULL, subtitle = str_glue("Top {n_top} posters")) +
+  theme_minimal(base_size = 22) +
+  theme(panel.grid.major.y = element_blank(), panel.grid.minor.y = element_blank())
+
+right_column <- term_bars / timeline + plot_layout(heights = c(1, 3))
+
+posters + right_column +
+  plot_layout(widths = c(1, 4), guides = "collect") +
+  plot_annotation(
+    title = "#musicscience tweets - 2026",
+    theme = theme(plot.title = element_text(size = 48, face = "bold"))
+  ) &
+  theme(
+    legend.title = element_text(size = 26),
+    legend.text = element_text(size = 22),
+    legend.key.size = unit(1.6, "lines")
+  )
+```
+
+## Posts per term
+
+```{r}
+#| label: term-counts
+posts |>
+  count(matchedTerm, sort = TRUE)
+```
