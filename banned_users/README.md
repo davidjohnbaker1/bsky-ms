@@ -1,6 +1,6 @@
 # Excluded accounts
 
-Posts from these accounts are not shown in the `#musicscience` feed, and their existing posts have been removed from the feed's archive. Accounts are excluded primarily for AI-generated, off-topic spam, or abuse. They are also excluded on request: opt-outs are always granted, and they are listed as "Opt-out request" without a handle or evidence link.
+Posts from these accounts are not shown in the `#musicscience` feed, and their existing posts have been removed from the feed's archive. Accounts are excluded primarily for AI-generated, off-topic spam, or abuse. Anything that feels like spam advertising (for example product or supplement promotions, or sales links) is excluded, and one post is enough. They are also excluded on request: opt-outs are always granted, and they are listed as "Opt-out request" without a handle or evidence link.
 
 If you think your account is listed by mistake, message [@davidjohnbaker.bsky.social](https://bsky.app/profile/davidjohnbaker.bsky.social) or [open an issue](https://github.com/davidjohnbaker1/bsky-ms/issues/new). Exclusions can be reversed.
 

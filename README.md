@@ -82,6 +82,8 @@ The feed is curated by its maintainer. The maintainer may exclude any account fr
 - off-topic or abusive posts
 - a request from the account owner (opt-out)
 
+**Spam advertising.** Anything that feels like spam advertising will get the account excluded, even if it mentions music, the brain, or hearing. Examples include product or supplement promotions, link-shortener sales links, marketplace listings, and engagement bait. This is a judgment call by the maintainer, and one post is enough. If you are a researcher or organisation sharing your own work, events, or publications, that is welcome and is not treated as advertising.
+
 An excluded account's posts stop appearing in the feed. Posts already stored are removed from the archive.
 
 **Opting out of the feed.** Message [@davidjohnbaker.bsky.social](https://bsky.app/profile/davidjohnbaker.bsky.social) or [open an issue](https://github.com/davidjohnbaker1/bsky-ms/issues/new). Opt-out requests are always granted, and they are listed below without your handle.
