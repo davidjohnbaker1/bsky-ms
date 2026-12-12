@@ -8,8 +8,8 @@ import { createDb, Database, migrateToLatest } from './db'
 import { FirehoseSubscription } from './subscription'
 import { AppContext, Config } from './config'
 import wellKnown from './well-known'
-import { BANNED_USERS, MATCH_TERMS, matchPost } from './filter'
-import { purgeBannedPosts, purgeStaleTermPosts } from './moderation'
+import { BANNED_USERS, matchPost } from './filter'
+import { purgeBannedPosts, purgeUnmatchedPosts } from './moderation'
 
 export class FeedGenerator {
   public app: express.Application
@@ -56,8 +56,8 @@ export class FeedGenerator {
     await migrateToLatest(this.db)
     const purged = await purgeBannedPosts(this.db, BANNED_USERS)
     if (purged > 0) console.log(`removed ${purged} archived posts by banned accounts`)
-    const stale = await purgeStaleTermPosts(this.db, MATCH_TERMS, matchPost)
-    if (stale > 0) console.log(`removed ${stale} archived posts that only matched removed terms`)
+    const stale = await purgeUnmatchedPosts(this.db, matchPost)
+    if (stale > 0) console.log(`removed ${stale} archived posts that no longer match the filter`)
     this.firehose.run(this.cfg.subscriptionReconnectDelay)
     this.server = this.app.listen(this.cfg.port, this.cfg.listenhost)
     await events.once(this.server, 'listening')

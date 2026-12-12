@@ -30,7 +30,7 @@ Capitals don't matter. Only the text of the post counts, not image alt text or l
 
 ## What gets a post into the feed
 
-A post appears in the feed if its **text** contains any of the terms below.
+A post appears in the feed if its **text** contains any of the terms below. Matching ignores case. Inside @mentions and links, a term only counts at the start of a word, so `@sysmus.bsky.social` matches `sysmus` but `@sydosysmusic.bsky.social` does not.
 
 | Kind | Terms |
 |---|---|

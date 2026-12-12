@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createDb, migrateToLatest } from '../src/db'
 import { Post } from '../src/db/schema'
 import { BANNED_USERS, makeMatcher } from '../src/filter'
-import { purgeBannedPosts, purgeStaleTermPosts } from '../src/moderation'
+import { purgeBannedPosts, purgeUnmatchedPosts } from '../src/moderation'
 
 const row = (did: string, i: number, withAuthor = true): Post => ({
   uri: `at://${did}/app.bsky.feed.post/${i}`,
@@ -45,12 +45,12 @@ describe('purgeBannedPosts', () => {
   })
 })
 
-describe('purgeStaleTermPosts', () => {
-  it('deletes only rows that matched solely via a removed term', async () => {
+describe('purgeUnmatchedPosts', () => {
+  it('deletes every row the current matcher rejects', async () => {
     const db = createDb(':memory:')
     await migrateToLatest(db)
-    const mk = (i: number, text: string, matchedTerm: string | null) => ({
-      ...row('did:plc:ok', i),
+    const mk = (i: number, text: string, matchedTerm: string | null, did = 'did:plc:ok') => ({
+      ...row(did, i),
       text,
       matchedTerm,
     })
@@ -58,15 +58,27 @@ describe('purgeStaleTermPosts', () => {
       .insertInto('post')
       .values([
         mk(1, '#musicscience', '#musicscience'),
+        // Matched a term that has since been removed
         mk(2, 'musiccognition lab', 'musiccognition'),
         mk(3, 'musiccognition at #icmpc19', 'musiccognition'),
+        // No text: can't be re-checked, so kept
         { ...mk(4, '', null), text: null },
+        // Term is still current, but it only appeared inside a handle
+        mk(5, 'Sydosys (@sydosysmusic.bsky.social) - Divergence', 'sysmus'),
+        // Always-include user, including a row with no stored author
+        mk(6, 'anything', 'user:did:plc:fan', 'did:plc:fan'),
+        { ...mk(7, 'anything', 'user:did:plc:fan', 'did:plc:fan'), author: null },
       ])
       .execute()
-    const match = makeMatcher({ terms: ['#musicscience', 'icmpc'], patterns: [], users: [], banned: [] })
-    expect(await purgeStaleTermPosts(db, ['#musicscience', 'icmpc'], match)).toBe(1)
+    const match = makeMatcher({
+      terms: ['#musicscience', 'icmpc', 'sysmus'],
+      patterns: [],
+      users: ['did:plc:fan'],
+      banned: [],
+    })
+    expect(await purgeUnmatchedPosts(db, match)).toBe(2)
     const left = await db.selectFrom('post').select('uri').orderBy('uri').execute()
-    expect(left.map((r) => r.uri.split('/').pop())).toEqual(['1', '3', '4'])
+    expect(left.map((r) => r.uri.split('/').pop()).sort()).toEqual(['1', '3', '4', '6', '7'])
   })
 })
 
